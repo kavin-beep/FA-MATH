@@ -1,0 +1,6 @@
+# the full 357 MB dataset is too big for GitHub - only the small files in data/ are committed
+data/raw/
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
