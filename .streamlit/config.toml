@@ -1,28 +1,32 @@
 [theme]
 base = "light"
-primaryColor = "#1B2E24"
-backgroundColor = "#F4F3EC"
-secondaryBackgroundColor = "#E9EDE1"
-textColor = "#14241B"
-borderColor = "#D9DECF"
-linkColor = "#1B2E24"
-codeBackgroundColor = "#EEF4E0"
-dataframeHeaderBackgroundColor = "#E3EBD3"
-font = "Figtree:https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300..900;1,300..900&display=swap"
-headingFont = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap"
+primaryColor = "#0055FF"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F3F3"
+textColor = "#1A1A1A"
+borderColor = "#D5D5D5"
+linkColor = "#0055FF"
+codeBackgroundColor = "#F3F3F3"
+codeTextColor = "#1A1A1A"
+dataframeBorderColor = "#E2E2E2"
+dataframeHeaderBackgroundColor = "#F3F3F3"
+font = "Host Grotesk:https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap"
+headingFont = "Host Grotesk:https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..800&display=swap"
 codeFont = "JetBrains Mono:https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&display=swap"
-headingFontWeights = [900, 850, 800, 700, 700, 700]
-baseRadius = "1rem"
-buttonRadius = "full"
+headingFontWeights = [400, 400, 400, 500, 500, 500]
+baseRadius = "none"
+buttonRadius = "none"
 showWidgetBorder = true
 
 [theme.sidebar]
-backgroundColor = "#1B2E24"
-secondaryBackgroundColor = "#24392D"
-textColor = "#F4F3EC"
-primaryColor = "#C3EE6F"
-borderColor = "#35503F"
-codeBackgroundColor = "#24392D"
+backgroundColor = "#1A1A1A"
+secondaryBackgroundColor = "#262626"
+textColor = "#FFFFFF"
+primaryColor = "#0055FF"
+borderColor = "#5A5A5A"
+linkColor = "#6F9BFF"
+codeBackgroundColor = "#333333"
+codeTextColor = "#FFFFFF"
 
 [server]
 headless = true

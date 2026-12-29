@@ -22,33 +22,28 @@ and explore real Bitcoin data from the provided dataset.
 
 ## Interface and motion
 
-The app has its own look ("wavelet" style): lime, forest-green, sage and charcoal panels, big uppercase Archivo
-headlines with an Instrument Serif accent and Figtree body text.
+The whole site is built around one idea: **a machine that manufactures a price**. Black, white and one electric blue,
+square corners, large Host Grotesk headlines and JetBrains Mono labels. Blue always means calm, cycle or up; orange
+always means volatile, shocks or down.
 
-- **Opening titles:** the first visit plays a short title sequence: letterbox bars, the wordmark coming into focus
-  letter by letter, a wave drawing itself and a 000 to 100 counter. It plays once per browser tab.
-- **Animated charts:** every chart is a Plotly figure built in Python. A small in-page renderer draws it so that the
-  lines and bars **rise into place when you scroll to them** (with a light beam sweeping across), and **morph
-  smoothly** to the new shape when you move a slider. The latest value is labelled at the end of each line, and the
-  Real BTC price chart has quick range buttons. Hover, zoom and pan still work as normal.
-- **Colours you can tell apart:** the green / orange pair used for up vs down and stable vs volatile was checked with
-  a colour-vision-deficiency validator.
-- **Scroll story (Simulator):** a pinned panel where scrolling draws the three parts of P(t) (cycles, trend, shocks)
-  one by one from your current simulation, then adds them into the final price line.
-- **Count-up numbers:** the metric cards count to their values and tween when a control changes, with a chip that
-  shows the change from the last setting.
-- **Page transitions:** switching section closes letterbox bars and three colour panels, cascades the section name in
-  letter by letter, then the new page unfolds into place.
-- **Scrolling motion:** smooth inertial scrolling; section numbers fill with colour and their sentences ink in word by
-  word as you scroll; headlines come into focus word by word; the hero shrinks and dims while its live line field
-  bends around the pointer; floating cards move at different depths; the two-row marquee leans with scroll speed;
-  a chapter rail on the right jumps to any section; a progress bar tracks how far you have read.
-- **Atmosphere and pointer:** drifting aurora light, fine film grain and a soft vignette; a cursor ring that labels
-  what a click will do ("Load", "Open", "Top"); spotlight lighting that follows the pointer across cards.
-- **Accessible:** real buttons that work from the keyboard with visible focus rings, labelled charts and stat cards,
-  page changes announced to screen readers, and decorative graphics hidden from them.
-- A **"Heavy motion"** switch at the bottom of the sidebar turns the big effects off and pauses everything that loops,
-  and the app follows the computer's "reduce motion" setting.
+- **Five 3D machines, one per page.** Each is drawn from the numbers on the page and can be handled:
+  - *Simulator*: three feeders (cycle, trend, shocks) press a price into candles. The buttons on the machine, or a
+    drag, change the same values as the sidebar sliders, and the die rolls new random shocks.
+  - *Compare*: the stable and the volatile coin as two towers of blocks.
+  - *Real BTC Data*: every month of Bitcoin since 2012 as a building in a city.
+  - *Data Prep*: a scanner on a belt that shows what each cleaning method does to the missing hours.
+  - *Learn the Maths*: rows of columns that change between cycle, trend, shocks and spread.
+- **A header that reacts.** The grid behind the header and the letters of the logo bend more when the volatility rises.
+- **Animated charts.** Every chart is a Plotly figure built in Python. On first view a price marker rides along the data
+  and uncovers it; when a slider moves, the old shape morphs into the new one. Hover, zoom and pan work as normal.
+- **Scroll story (Simulator).** A pinned panel where scrolling draws the parts of P(t) one by one from the current
+  simulation, then adds them into the final price line.
+- **Sketch pad (Simulator).** Draw 100 days of prices by hand and the page measures the line with the same formulas.
+- **Page changes and text.** A wave of squares covers a page change; headlines slide in line by line and the line in
+  brackets is typed out.
+- **Accessible.** Real buttons that work from the keyboard with visible focus rings, labelled charts and numbers, page
+  changes announced to screen readers, and decoration hidden from them. The **Motion** switch in the sidebar turns the
+  movement off, and the site follows the computer's "reduce motion" setting.
 
 ## The maths
 
@@ -81,15 +76,18 @@ $$P(t) = P_0 + A\sin\left(\frac{2\pi f t}{T}\right) + \int_0^t \mu\,d\tau + \sig
 
 ```
 app.py                     # the Streamlit app: maths, data cleaning, pages and charts
-ui.py                      # design system: hero, section heads, stat cards, animated chart helper
-ui_css.py                  # stylesheet: colours, fonts, text animations, transitions
-ui_cinema.py               # cinematic layer: titles, curtain, cursor, chapter rail, scroll story, grain
-ui_js.py                   # in-page JavaScript: chart motion, count-up numbers, scroll reveals, page curtain
+ui.py                      # interface pieces used by app.py: hero, sections, machines, number cells, chart style
+web/style.css              # stylesheet
+web/engine.js              # header grid, logo, page changes, scroll reveals, story, sketch pad
+web/machines.js            # the five 3D machines
+web/iso.js                 # small WebGL 2 renderer the machines are drawn with
+web/chart.js               # draws the Plotly figures with motion
+web/stats.js, block.js, link.js   # counting numbers, HTML blocks with buttons, link between Python and the page
 requirements.txt           # libraries used
 data/                      # small data files used by the app
 data_preparation.ipynb     # Stage 4-5 notebook (cleaning + charts, outputs saved)
 prepare_data.py            # creates the files in data/ from the full raw CSV
-.streamlit/config.toml     # theme
+.streamlit/config.toml     # colours and fonts
 ```
 
 ## Run locally
