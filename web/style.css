@@ -8,6 +8,8 @@
 [data-testid="stMain"] { overflow-x: hidden; background: #fff; }
 [data-testid="stMainBlockContainer"] { max-width: none; padding: 0 var(--g); }
 [data-testid="stHeader"] { background: transparent; pointer-events: none; height: var(--bar); min-height: var(--bar); }
+/* Streamlit's own toolbar is invisible but lies over the tabs: only its buttons may take a click */
+[data-testid="stHeader"] :not(button, button *) { pointer-events: none !important; }
 [data-testid="stHeader"] button { pointer-events: auto; }
 [data-testid="stDecoration"], [data-testid="stStatusWidget"], [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"] { display: none !important; }
 [data-testid="stExpandSidebarButton"] { width: 40px; height: 40px; background: #fff; border-radius: 0; margin-left: -4px; } [data-testid="stExpandSidebarButton"] * { color: var(--ink) !important; }
@@ -42,7 +44,7 @@ html[data-page="maths"] [data-testid="stLayoutWrapper"]:has(> :is([class*="st-ke
 section[data-testid="stSidebar"] { border-right: 1px solid #333; }
 [data-testid="stSidebarContent"] { background: linear-gradient(#262626 1px, transparent 1px) 0 47px / 100% 48px, linear-gradient(90deg, #262626 1px, transparent 1px) 47px 0 / 48px 100%, var(--ink); }
 [data-testid="stSidebarUserContent"] { padding: 0 1.25rem 2rem; } [data-testid="stSidebarHeader"] { height: 48px; padding: 0 .6rem; margin: 0; } [data-testid="stSidebarHeader"] button { color: #fff; }
-.sb-brand { margin: -34px 0 .4rem; width: 128px; } .sb-brand svg { width: 100%; height: auto; display: block; overflow: visible; }
+.sb-brand { margin: -34px 0 .4rem; width: 128px; } .sb-brand .word { width: 100%; } [data-testid="stSidebarCollapseButton"] { position: relative; z-index: 2; } .sb-brand svg { width: 100%; height: auto; display: block; overflow: visible; }
 [data-testid="stSidebar"] h2 { font: 400 1.5rem/1.15 var(--sans) !important; letter-spacing: -.03em; padding: .3rem 0 .5rem; } [data-testid="stSidebar"] .stCheckbox { margin: .5rem 0; } [data-testid="stSidebar"] h3 { font: 400 1.15rem/1.2 var(--sans) !important; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #B9B9B9; font-size: .86rem; } [data-testid="stSidebar"] [data-testid="stCaptionContainer"] { opacity: 1; }
 [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p { font: 500 .8rem/1.4 var(--mono); color: #fff; } .stSlider [data-testid="stWidgetLabel"] { margin-bottom: 9px; } [data-testid="stSidebar"] hr { border-color: #3D3D3D; margin: 1rem 0; }
