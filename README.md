@@ -2,13 +2,30 @@
 
 **Simulating Market Swings with Mathematics for AI and Python** — Mathematics for AI-I, FA-2 (Dashboarding & Deployment)
 
-🔗 **Live app:** _add your Streamlit Cloud link here after deploying_
+🔗 **Live app:** https://fa-math-f95zsyhfogjgctxyakmk3a.streamlit.app
+
+📁 **Code:** https://github.com/kavin-beep/FA-MATH
 
 An interactive Streamlit dashboard that shows how crypto prices swing. Users build price lines from maths
 (sine/cosine waves, an integral for drift, random noise), compare a stable coin with a volatile coin side by side,
 and explore real Bitcoin data from the provided dataset.
 
 ---
+
+## Where each part of the FA-2 brief is
+
+| Brief | Where to find it |
+|---|---|
+| **Stage 4:** load, first rows, shape, column types | Data Prep, steps 1 and 2 |
+| What each column means, and why Close is the main column | Data Prep, steps 2 and 6 |
+| Convert Timestamp to a date | Data Prep, step 3 |
+| Missing data: drop or fill | Data Prep, step 4 (three methods to compare) |
+| Rename columns, take a subset | Data Prep, steps 6 and 7 |
+| **Stage 5:** price over time, High vs Low, volume, stable vs volatile | Real BTC Data, four Plotly charts, each with an explanation |
+| **Stage 6:** pattern, amplitude, frequency and drift controls | Simulator, sidebar |
+| Live charts, Volatility Index, Average Drift | Simulator, main panel |
+| Stable and volatile money side by side | Compare |
+| **Stage 7:** `app.py`, `requirements.txt`, GitHub, Streamlit Cloud | This repository and the live link above |
 
 ## Features
 
@@ -19,6 +36,39 @@ and explore real Bitcoin data from the provided dataset.
 | **Real BTC Data** | Real Bitcoin data with date-range, interval, rolling-window and threshold filters: (1) price over time (line or candlestick), (2) High vs Low comparison, (3) volume analysis with correlation, (4) stable vs volatile periods. Each chart has an automatic insight. |
 | **Data Prep** | The full cleaning pipeline, step by step on the real data: load, inspect, convert timestamps, find and handle missing minutes (drop / forward-fill / interpolate), quality checks, rename, subset. |
 | **Learn the Maths** | Interactive explanations of sine vs cosine, the integral (area under the drift rate), normal random noise and the Volatility Index formula. |
+
+## The charts, with short explanations
+
+The numbers below are for the default settings. In the app, every explanation is recalculated when a filter changes.
+
+**1. Simulated price.** A sine wave (amplitude 5, three waves), a drift of +0.20 per day and random noise added together. The
+dashed line is the integral of the drift: 0.20 × 100 days = +20.
+
+![Simulated price with its trend line](docs/simulator.png)
+
+**2. Stable coin and volatile coin.** Same pattern, frequency, drift and random seed. Only the amplitude (1 and 20) and the noise
+(0.3 and 6) differ, and the Volatility Index goes from 0.50% to 9.74%. Both charts use the same y-axis, so the comparison is fair.
+
+![Stable and volatile coin side by side](docs/compare.png)
+
+**3. Bitcoin close price over time (March 2025, hourly).** The month ends only 1.5% lower than it started, but on the way the
+price fell 17.8% from its peak.
+
+![Bitcoin close price over time](docs/price.png)
+
+**4. High vs Low.** The gap between the two lines is the volatility inside each hour: 0.83% on average, and 7.68% in the wildest hour.
+
+![High and low price with the range below](docs/high_low.png)
+
+**5. Volume.** Hours with more trading usually have bigger price changes (correlation r = 0.69). In the busiest tenth of hours the
+price moved 1.22% on average, against 0.35% in the rest.
+
+![Trading volume and size of the price change](docs/volume.png)
+
+**6. Stable vs volatile periods.** An hour is marked volatile when the standard deviation of the last 24 hourly changes is in the
+top quarter. The first half of the month holds all the volatile stretches; the second half is calm.
+
+![Stable and volatile periods](docs/stable_volatile.png)
 
 ## Interface and motion
 
@@ -60,7 +110,24 @@ $$P(t) = P_0 + A\sin\left(\frac{2\pi f t}{T}\right) + \int_0^t \mu\,d\tau + \sig
 - **Volatility Index** = standard deviation of the percentage changes between consecutive points.
 - **Average Drift** = slope of the best-fit straight line through the price (least squares).
 
+### What changed from the FA-1 plan
+
+- **Average Drift.** FA-1 planned (last price − first price) / T. That uses only two points, so one random shock on the last day
+  could change it a lot. The best-fit slope uses every point.
+- **Data Prep page.** Added so that the cleaning in Stage 4 can be seen and tried in the app itself.
+
 ## Dataset and cleaning
+
+One row is one minute of trading.
+
+| Column | Meaning | Used for |
+|---|---|---|
+| `Timestamp` | The moment the minute starts, in Unix seconds | The date on every time axis |
+| `Open` | The first price traded | Start of each candle |
+| `High` | The highest price reached | Top edge of the High vs Low chart |
+| `Low` | The lowest price reached | Bottom edge of the High vs Low chart |
+| `Close` | The last price traded, the value most often used as *the* Bitcoin price | The main price line, returns and volatility |
+| `Volume` | How much Bitcoin changed hands, in BTC | The volume bars, compared with the price changes |
 
 - **Source:** `btcusd_1-min_data.csv` (provided with the brief): 7,163,677 rows, one per minute, 1 Jan 2012 – 15 Aug 2025,
   columns `Timestamp, Open, High, Low, Close, Volume`. At 357 MB it is too large for GitHub, so `prepare_data.py` cuts it into:
@@ -85,6 +152,7 @@ web/chart.js               # draws the Plotly figures with motion
 web/stats.js, block.js, link.js   # counting numbers, HTML blocks with buttons, link between Python and the page
 requirements.txt           # libraries used
 data/                      # small data files used by the app
+docs/                      # pictures of the charts used in this file
 data_preparation.ipynb     # Stage 4-5 notebook (cleaning + charts, outputs saved)
 prepare_data.py            # creates the files in data/ from the full raw CSV
 .streamlit/config.toml     # colours and fonts

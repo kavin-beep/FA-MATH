@@ -4,15 +4,21 @@ const G = (window.__wvPlotly = window.__wvPlotly || {});
 function loadPlotly(ver) {
   if (window.Plotly) return Promise.resolve(window.Plotly);
   if (G.p) return G.p;
-  const urls = ['https://cdn.plot.ly/plotly-' + ver + '.min.js',
-                'https://cdn.jsdelivr.net/npm/plotly.js-dist-min@' + ver + '/plotly.min.js'];
+  const urls = ['https://cdn.jsdelivr.net/npm/plotly.js-dist-min@' + ver + '/plotly.min.js', // the smaller download of the two
+                'https://cdn.plot.ly/plotly-' + ver + '.min.js'];
   G.p = new Promise((res, rej) => {
-    let i = 0;
+    let i = 0, open = 0;
     const next = () => {
-      if (i >= urls.length) { G.p = null; rej(new Error('Plotly could not be loaded')); return; }
-      const s = document.createElement('script'); s.src = urls[i++]; s.async = true;
-      s.onload = () => (window.Plotly ? res(window.Plotly) : next());
-      s.onerror = () => { s.remove(); next(); };
+      if (G.lib || i >= urls.length) return;
+      const s = document.createElement('script'); s.src = urls[i++]; s.async = true; open++;
+      const wait = setTimeout(next, 8000); // an address that hangs must not leave the charts blank: try the next one as well
+      const failed = () => { clearTimeout(wait); open--; if (i < urls.length) next(); else if (!open && !G.lib) { G.p = null; rej(new Error('Plotly could not be loaded')); } };
+      s.onload = () => {
+        if (G.lib) { window.Plotly = G.lib; return; } // the slower copy arrived later: keep the one in use
+        if (!window.Plotly) { failed(); return; }
+        clearTimeout(wait); G.lib = window.Plotly; res(G.lib);
+      };
+      s.onerror = () => { s.remove(); failed(); };
       document.head.appendChild(s);
     };
     next();
@@ -142,7 +148,7 @@ export default function (component) {
         .catch((e) => { s.pending = false; console.warn('[chart]', e); s.wrap.classList.add('failed'); });
     };
     s.io = new IntersectionObserver((es) => {
-      if (es.some((e) => e.isIntersecting)) { s.seen = true; s.io.disconnect(); s.queue(); }
+      if (es.some((e) => e.isIntersecting)) { s.seen = true; s.io.disconnect(); s.queue(); setTimeout(() => { if (!s.plotted) s.wrap.classList.add('slow'); }, 1500); }
     }, { threshold: 0.15 });
     s.io.observe(wrap);
     if (!G.p && !window.Plotly) setTimeout(() => loadPlotly(data.ver).catch(() => {}), 900); // fetched ahead, so the first chart is ready when it scrolls into view

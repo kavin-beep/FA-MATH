@@ -645,6 +645,8 @@ def page_real():
     if len(df) < 5:
         st.warning("Not enough data in this range. Widen the date range or choose a smaller interval.")
         return
+    window = min(window, max(3, len(df) // 2))  # a short range has fewer periods than the chosen window
+    when = "%d %b %Y" if interval in ("1 day", "1 week", "1 month") else "%d %b %Y %H:%M"
     df["Rolling vol %"] = df["Return %"].rolling(window, min_periods=max(3, window // 3)).std()
     thr = df["Rolling vol %"].quantile(pct / 100)
     df["Volatile"] = df["Rolling vol %"] > thr
@@ -691,9 +693,14 @@ def page_real():
         ui.chart(fig, "real-price")
         first, last = df["Price"].iloc[0], df["Price"].iloc[-1]
         big = df["Return %"].abs().idxmax()
+        fall = df["Price"] / df["Price"].cummax() - 1  # how far each close is below the highest close before it
+        low_at, worst_fall = fall.idxmin(), float(fall.min())
         ui.insight(f"The price moved from {fmt_usd(first)} to {fmt_usd(last)} (<b>{(last / first - 1) * 100:+.1f}%</b>), "
                    f"ranging between {fmt_usd(df['Price'].min())} and {fmt_usd(df['Price'].max())}. The biggest single "
-                   f"{interval} move was <b>{df.loc[big, 'Return %']:+.2f}%</b> on {big:%d %b %Y %H:%M}.")
+                   f"{interval} move was <b>{df.loc[big, 'Return %']:+.2f}%</b> on {big:{when}}."
+                   + (f"<br><b>What it means:</b> the start and the end hide the ride in between. At the worst point, on {low_at:%d %b %Y}, "
+                      f"the price was <b>{-worst_fall * 100:.1f}%</b> below its earlier peak. Someone who bought at that peak would need a "
+                      f"{(1 / (1 + worst_fall) - 1) * 100:.1f}% rise just to break even." if worst_fall < 0 else ""))
 
     # ---- 2. high vs low
     ui.section("High and low", "The gap is\nthe volatility.", "The further the high is from the low, the harder the price was pulled inside that period.")
@@ -711,9 +718,12 @@ def page_real():
         ui.chart(hl, "real-hl")
         wide = df["Range %"].idxmax()
         ui.insight(f"The shaded gap between High and Low is the volatility inside each period. On average the price "
-                   f"stretched <b>{df['Range %'].mean():.2f}%</b> within one {interval} period; the widest stretch was "
-                   f"<b>{df.loc[wide, 'Range %']:.2f}%</b> on {wide:%d %b %Y %H:%M}. Wide gaps cluster in the jumpy "
-                   "stretches of the price chart.")
+                   f"stretched <b>{df['Range %'].mean():.2f}%</b> within each {interval} period; the widest stretch was "
+                   f"<b>{df.loc[wide, 'Range %']:.2f}%</b> on {wide:{when}}. Wide gaps cluster in the jumpy "
+                   "stretches of the price chart."
+                   f"<br><b>What it means:</b> the closing price alone hides risk. In that widest period a trade could have gone through "
+                   f"anywhere between {fmt_usd(df.loc[wide, 'Low'])} and {fmt_usd(df.loc[wide, 'High'])}, although the chart above shows "
+                   "it as a single point.")
 
     # ---- 3. volume
     ui.section("Volume", "Do busy markets\nmove more?", "Each period's traded volume against the size of its price change.")
@@ -743,14 +753,17 @@ def page_real():
                 k, b0 = np.polyfit(x, y, 1)
                 xs = np.linspace(x.min(), x.max(), 50)
                 sc.add_trace(go.Scatter(x=xs, y=k * xs + b0, mode="lines", line=dict(color=VOLATILE, width=3), name="trend line"))
-            ui.style_fig(sc, f"Volume vs price change (r = {r:.2f})", "|Change| %", "Volume (BTC)", height=480)
+            ui.style_fig(sc, "Volume vs price change", "|Change| %", "Volume (BTC)", height=480)
             sc.update_layout(hovermode="closest")
             ui.chart(sc, "real-scatter")
         strength = ("strong" if abs(r) >= 0.6 else "moderate" if abs(r) >= 0.3 else "weak")
+        busy = x >= x.quantile(0.9)
         ui.insight(f"The correlation between volume and the size of the price change is <b>r = {r:.2f}</b> "
                    f"({strength} and {'positive' if r > 0 else 'negative'}). "
                    + ("Busy periods usually come with bigger price moves: heavy trading and volatility go together."
-                      if r > 0.3 else "Volume alone is not a reliable signal of big moves in this range."))
+                      if r > 0.3 else "Volume alone is not a reliable signal of big moves in this range.")
+                   + f"<br><b>What it means:</b> in the busiest tenth of periods the price moved <b>{y[busy].mean():.2f}%</b> on average, "
+                     f"against {y[~busy].mean():.2f}% in the rest. This shows that the two happen together, not that one causes the other.")
 
     # ---- 4. stable vs volatile periods
     with ui.band("regimes"):
@@ -775,11 +788,15 @@ def page_real():
             ui.chart(sv, "real-sv")
             share = df["Volatile"].mean() * 100
             peak = df["Rolling vol %"].idxmax()
+            wild_sd, calm_sd = df.loc[df["Volatile"], "Return %"].std(), df.loc[~df["Volatile"], "Return %"].std()
             ui.insight(f"Using a {window}-period rolling standard deviation, <b>{share:.0f}%</b> of this range is marked "
-                       f"volatile across <b>{n_seg} separate stretches</b> (above the {pct}th percentile, {thr:.3f}%). The "
-                       f"most turbulent point was around <b>{peak:%d %b %Y %H:%M}</b>. Calm stretches look almost flat, like "
+                       f"volatile across <b>{n_seg} separate stretch{'' if n_seg == 1 else 'es'}</b> (above the {pct}th percentile, {thr:.3f}%). The "
+                       f"most turbulent point was around <b>{peak:{when}}</b>. Calm stretches look almost flat, like "
                        "the stable coin in the simulator, while volatile stretches look like the high-amplitude, "
-                       "high-noise coin.")
+                       "high-noise coin."
+                       + (f"<br><b>What it means:</b> risk is not constant. A typical {interval} change was <b>{wild_sd:.2f}%</b> in the volatile "
+                          f"stretches and {calm_sd:.2f}% in the calm ones, so the same coin was <b>{wild_sd / calm_sd:.1f} times</b> riskier to hold "
+                          "at some times than at others." if calm_sd > 0 and wild_sd > 0 else ""))
 
     with st.expander("See the data behind these charts"):
         st.dataframe(df.round(3), width="stretch", height=300)
@@ -788,6 +805,14 @@ def page_real():
 
 
 # ============================================================================ PAGE 4: DATA PREP
+COLUMNS = [("Timestamp", "The moment the minute starts, in Unix seconds", "The date on every time axis"),
+           ("Open", "The first price traded", "Start of each candle"),
+           ("High", "The highest price reached", "Top edge of the High and Low chart"),
+           ("Low", "The lowest price reached", "Bottom edge of the High and Low chart"),
+           ("Close", "The last price traded", "The main price line, returns and volatility"),
+           ("Volume", "How much Bitcoin changed hands, in BTC", "The volume bars, compared with the price changes")]
+
+
 def page_prep():
     sb = SIDE[page]
     sb.header("Data preparation")
@@ -832,6 +857,8 @@ def page_prep():
         x2.dataframe(raw.describe().round(2), width="stretch")
         st.markdown("All six columns are numbers (`float64`). **Timestamp** is a large number, the seconds since "
                     "1 Jan 1970 (Unix time), so it is not yet a readable date.")
+        st.markdown("**What each column means**")
+        st.table(pd.DataFrame(COLUMNS, columns=["Column", "Meaning for one minute", "What this app uses it for"]).set_index("Column"))
 
     with st.container(key="card-step3"):
         ui.step_head(3, "Convert Timestamp into a proper date-time", "to_datetime")
@@ -874,6 +901,8 @@ def page_prep():
 
     with st.container(key="card-step6"):
         ui.step_head(6, "Rename columns into simpler names", "rename")
+        st.markdown("**Close** is the last traded price of each minute, the value most often used as *the* Bitcoin price, so it is the "
+                    "main column in every chart. We call it **Price**, and the converted Timestamp becomes **Date**.")
         st.code('df = df.rename(columns={"Close": "Price"})\ndf.index.name = "Date"', language="python")
         st.dataframe(clean_df.head(), width="stretch")
 
@@ -1010,4 +1039,5 @@ st.sidebar.divider()
 st.sidebar.toggle("Motion", key="motion_on",
                   help="Turn this off to stop the moving header, the page transitions and the running machines.")
 st.sidebar.caption("Mathematics for AI-I, FA-2. Built with Python, pandas, NumPy, Plotly and Streamlit. "
-                   "Simulations are for learning only and are not financial advice.")
+                   "Simulations are for learning only and are not financial advice. "
+                   f"[Source code on GitHub]({ui.REPO})")

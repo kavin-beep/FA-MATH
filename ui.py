@@ -17,6 +17,7 @@ from plotly.offline import get_plotlyjs_version
 
 PLOTLY_JS_VERSION = get_plotlyjs_version()
 WEB = Path(__file__).parent / "web"
+REPO = "https://github.com/kavin-beep/FA-MATH"
 
 INK, PAPER, BLUE, ORANGE, RUST, GREY = "#1A1A1A", "#FFFFFF", "#0055FF", "#FF4D00", "#C93A00", "#BDBDBD"
 SKY = "#6F9BFF"  # blue for lines and text on black
@@ -364,6 +365,6 @@ def footer(pages):
   <div class="box"><h3>Crypto Volatility Visualizer</h3><p>Market swings built from sine waves, integrals and random noise, then checked against real Bitcoin data.</p>
     <p>Made for Mathematics for AI-I, FA-2. Simulations are for learning only and are not financial advice.</p></div>
   <nav class="box" aria-label="Pages"><h3>Pages</h3>{links}</nav>
-  <div class="box"><h3>Built with</h3><p>Python, pandas, NumPy, Plotly and Streamlit. Data: Bitcoin 1-minute prices, 2012 to 2025.</p><button type="button" class="btn" data-top><span>Back to the top</span></button></div>
+  <div class="box"><h3>Built with</h3><p>Python, pandas, NumPy, Plotly and Streamlit. Data: Bitcoin 1-minute prices, 2012 to 2025.</p><p><a href="{REPO}" target="_blank" rel="noopener">Source code on GitHub</a></p><button type="button" class="btn" data-top><span>Back to the top</span></button></div>
   {word(INK, "big box")}
 </footer>""", key="wv-footer")
