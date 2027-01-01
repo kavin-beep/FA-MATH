@@ -122,7 +122,7 @@ def sim_metrics(df, horizon):
     return {"vol": float(rets.std()) if len(rets) > 1 else 0.0,
             "drift": slope,
             "swing": float(df["price"].max() - df["price"].min()),
-            "change": (last - first) / abs(first) * 100 if first else 0.0}
+            "change": float((last - first) / abs(first) * 100) if first else 0.0}
 
 
 def thin(df, max_pts=2400):

@@ -282,7 +282,7 @@ def sketch_pad():
 
 # ============================================================================ stat cells
 def stat(label, value=None, dec=0, pre="", suf="", sign=False, text=None, delta=None, good=None, sub="", tone="", note=""):
-    d = {"label": label, "dec": dec, "pre": pre, "suf": suf, "sign": sign, "delta": delta, "good": good, "sub": sub, "tone": tone or "none", "note": note}
+    d = {"label": label, "dec": dec, "pre": pre, "suf": suf, "sign": sign, "delta": delta, "good": None if good is None else bool(good), "sub": sub, "tone": tone or "none", "note": note}
     if text is not None:
         d["text"] = str(text)
     else:
