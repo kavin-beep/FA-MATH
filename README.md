@@ -1,176 +1,179 @@
-# 〰️ Crypto Volatility Visualizer
+# Crypto Volatility Visualizer
 
-**Simulating Market Swings with Mathematics for AI and Python** — Mathematics for AI-I, FA-2 (Dashboarding & Deployment)
+**Simulating Market Swings with Mathematics for AI and Python**
 
-🔗 **Live app:** https://fa-math-f95zsyhfogjgctxyakmk3a.streamlit.app
+Hi, I am Kavin K from Jain Vidyalaya. This is my project for Mathematics for AI-I (FA-1 and FA-2).
 
-📁 **Code:** https://github.com/kavin-beep/FA-MATH
-
-An interactive Streamlit dashboard that shows how crypto prices swing. Users build price lines from maths
-(sine/cosine waves, an integral for drift, random noise), compare a stable coin with a volatile coin side by side,
-and explore real Bitcoin data from the provided dataset.
-
----
-
-## Where each part of the FA-2 brief is
-
-| Brief | Where to find it |
+| | Link |
 |---|---|
-| **Stage 4:** load, first rows, shape, column types | Data Prep, steps 1 and 2 |
+| **Live app** | https://fa-math-f95zsyhfogjgctxyakmk3a.streamlit.app |
+| **FA-1 storyboard (Canva)** | https://canva.link/g6crv8jkki03s48 |
+| **Storyboard files** | [PDF](storyboard/MathsAI_FA1_Storyboard.pdf) and [PowerPoint](storyboard/MathsAI_FA1_Storyboard.pptx) |
+| **Code** | https://github.com/kavin-beep/FA-MATH |
+
+## Why I made this
+
+Crypto prices jump up and down a lot, and a normal price chart only shows *that* they move. I wanted to show *why* a price
+can move like that, using maths I can control. So I built an app that makes a price line out of three parts: a wave, a trend
+and random shocks. You can change each part with a slider and see what it does.
+
+After that I wanted to check my idea against the real world, so I also used the real Bitcoin data that came with the brief.
+
+## What I built
+
+I split the app into five pages, because each page answers one question.
+
+| Page | The question | What I did |
+|---|---|---|
+| **Simulator** | What makes a price swing? | I made sliders for amplitude, frequency, drift, noise and time. You can pick a sine wave, a cosine wave, random noise or all of them combined. The chart and the key measures change straight away, and a short text explains what changed. |
+| **Compare** | What is the difference between a stable and a volatile coin? | I put two coins side by side. They share the same pattern, frequency, drift and random seed, so only the amplitude and the noise are different. |
+| **Real BTC Data** | Does real Bitcoin behave like this? | I made four charts from the real data, with filters for the dates and the interval. Each chart has an explanation that updates with the filters. |
+| **Data Prep** | How did I clean the data? | I show every cleaning step on the real file, one by one. |
+| **Learn the Maths** | How does the maths work? | I explain sine and cosine, the integral, random noise and the Volatility Index with small interactive charts. |
+
+## The maths I used
+
+$$P(t) = P_0 + A\sin\left(\frac{2\pi f t}{T}\right) + \int_0^t \mu\,d\tau + \sigma\,\varepsilon(t)$$
+
+| Slider | Symbol | The maths | Why I used it |
+|---|---|---|---|
+| Amplitude | A | height of the sine or cosine wave | It controls how big the swings are |
+| Frequency | f | number of waves in the window (period = T/f) | It controls how fast the price swings |
+| Drift | μ | ∫μ dt = μt, added up over time with the trapezoid rule | It gives the price a slow trend up or down |
+| Noise | σ | σ·ε, where ε ~ N(0, 1). For "random noise" and "combined" I also add a random walk and a few rare jumps | Real markets get sudden shocks that no wave can show |
+| Time horizon | T | length of the simulation in days | It sets how long we watch the price |
+
+I measure every price line with these two numbers:
+
+- **Volatility Index:** the standard deviation of the percentage changes (day to day in the simulator). I used percentages and
+  not plain price changes because a $5 move means a lot for a $50 coin and almost nothing for Bitcoin.
+- **Average Drift:** the slope of the best-fit straight line through the price (least squares).
+
+### What I changed from my FA-1 plan
+
+- **Average Drift.** In FA-1 I planned to use (last price − first price) / T. I changed it because that uses only two points,
+  so one random shock on the last day could change the answer a lot. The best-fit line uses every point.
+- **Data Prep page.** This was not in my plan. I added it so that anyone can see and try the cleaning inside the app, and not
+  only read about it.
+
+## My charts and what they show
+
+These numbers are for the default settings. In the app the explanations are worked out again when you change a filter.
+
+**1. Simulated price.** I added a sine wave (amplitude 5, three waves), a drift of +0.20 per day and random noise. The dashed line
+is the integral of the drift: 0.20 × 100 days = +20.
+
+![Simulated price with its trend line](docs/simulator.png)
+
+**2. Stable coin and volatile coin.** I changed only the amplitude (1 and 20) and the noise (0.3 and 6). The Volatility Index goes
+from 0.50% to 9.74%. I used the same y-axis for both charts because with different axes the stable coin would look just as wild.
+
+![Stable and volatile coin side by side](docs/compare.png)
+
+**3. Bitcoin close price (March 2025, hourly).** The month ends only 1.5% lower than it started, but on the way the price fell 17.8%
+from its peak. This is why I look at volatility and not only at the start and the end.
+
+![Bitcoin close price over time](docs/price.png)
+
+**4. High vs Low.** The gap between the two lines is the volatility inside each hour. It is 0.83% on average and 7.68% in the
+wildest hour.
+
+![High and low price with the range below](docs/high_low.png)
+
+**5. Volume.** When more Bitcoin is traded, the price usually moves more (correlation r = 0.69). In the busiest tenth of hours
+the price moved 1.22% on average, against 0.35% in the rest.
+
+![Trading volume and size of the price change](docs/volume.png)
+
+**6. Stable and volatile periods.** I call an hour volatile when the standard deviation of the last 24 hourly changes is in the top
+quarter. All the volatile parts are in the first half of the month, and the second half is calm.
+
+![Stable and volatile periods](docs/stable_volatile.png)
+
+## How I cleaned the data
+
+The file from the brief is `btcusd_1-min_data.csv`. One row is one minute of trading. It has 7,163,677 rows, from 1 Jan 2012 to
+15 Aug 2025.
+
+| Column | What it means | What I used it for |
+|---|---|---|
+| `Timestamp` | The moment the minute starts, in Unix seconds | The date on every time axis |
+| `Open` | The first price | The start of each candle |
+| `High` | The highest price | The top line in High vs Low |
+| `Low` | The lowest price | The bottom line in High vs Low |
+| `Close` | The last price | My main price line, and the volatility. I chose Close because it is the value most people use as *the* Bitcoin price |
+| `Volume` | How much Bitcoin was traded, in BTC | The volume bars |
+
+1. **I made the file smaller.** It is 357 MB, which is too big for GitHub. So I wrote `prepare_data.py`, which cuts it into two files:
+   the raw 1-minute rows for 1 Feb to 30 Apr 2025 (127,000 rows), and the whole history as daily prices (4,976 rows).
+2. **I looked at the data first** with `head()`, `shape` and `dtypes`.
+3. **I changed the timestamp into a real date** with `pd.to_datetime(..., unit="s")`, because nobody can read Unix seconds.
+4. **I looked for missing data.** There were no blank cells, but when I compared the rows with a full list of minutes I found
+   **1,160 missing minutes on 15 March 2025, between 00:00 and 19:21**. I drop them by default, because filling them in would make up prices that
+   are not in the data. You can also try forward-fill and interpolation in the app and see the difference.
+5. **I checked for mistakes**, like duplicate rows or a High that is lower than the Low.
+6. **I renamed `Close` to `Price`**, took one month (March 2025) and grouped it by hour, because 1-minute data is too crowded to read.
+
+I did the same steps on the full file in `data_preparation.ipynb`.
+
+## Why it looks like this
+
+I did not want another plain dashboard. My idea was **a machine that manufactures a price**: the cycle, the trend and the shocks
+go in, and a price comes out. That is the same thing my formula does.
+
+- **One 3D machine on each page.** I drew each machine from the numbers on its page. In the Simulator you can press or drag the machine
+  and the sliders change too.
+- **Two colours with a meaning.** Blue always means calm or up. Orange always means volatile or down. I kept this the same
+  everywhere so you learn it once.
+- **Charts that move.** When you move a slider the old line changes into the new one, so you can see what the slider did. They are
+  all Plotly charts, so hover, zoom and pan still work.
+- **A scroll story.** When you scroll in the Simulator, the parts of P(t) are drawn one by one and then added together.
+- **A sketch pad.** You can draw your own 100 days of prices, and the page measures your line with the same formulas.
+- **A Motion switch.** Some people do not like a lot of movement, so I added a switch in the sidebar that turns it off. The app
+  also works with the keyboard.
+
+## Where each part of the brief is
+
+| Brief | Where I did it |
+|---|---|
+| **Stage 4:** load the data, first rows, shape, column types | Data Prep, steps 1 and 2 |
 | What each column means, and why Close is the main column | Data Prep, steps 2 and 6 |
 | Convert Timestamp to a date | Data Prep, step 3 |
 | Missing data: drop or fill | Data Prep, step 4 (three methods to compare) |
 | Rename columns, take a subset | Data Prep, steps 6 and 7 |
-| **Stage 5:** price over time, High vs Low, volume, stable vs volatile | Real BTC Data, four Plotly charts, each with an explanation |
+| **Stage 5:** price over time, High vs Low, volume, stable vs volatile | Real BTC Data, four Plotly charts with explanations |
 | **Stage 6:** pattern, amplitude, frequency and drift controls | Simulator, sidebar |
 | Live charts, Volatility Index, Average Drift | Simulator, main panel |
-| Stable and volatile money side by side | Compare |
-| **Stage 7:** `app.py`, `requirements.txt`, GitHub, Streamlit Cloud | This repository and the live link above |
+| Stable and volatile coin side by side | Compare |
+| **Stage 7:** `app.py`, `requirements.txt`, GitHub, Streamlit Cloud | This repository and the live app |
 
-## Features
-
-| Section | What it does |
-|---|---|
-| **Simulator** | Pick a pattern (sine, cosine, random noise, combined) and move sliders for amplitude, frequency, drift, noise and time horizon. The chart and the metrics (Volatility Index, Average Drift, Max Swing, Price Change) update instantly, and a plain-English panel explains what changed. An expander shows the wave, drift and noise separately. |
-| **Compare** | Comparison mode: a stable coin (small amplitude and noise) next to a volatile coin (large amplitude and noise), with shared pattern, frequency, drift and seed, the same y-axis, and a comparison summary table. |
-| **Real BTC Data** | Real Bitcoin data with date-range, interval, rolling-window and threshold filters: (1) price over time (line or candlestick), (2) High vs Low comparison, (3) volume analysis with correlation, (4) stable vs volatile periods. Each chart has an automatic insight. |
-| **Data Prep** | The full cleaning pipeline, step by step on the real data: load, inspect, convert timestamps, find and handle missing minutes (drop / forward-fill / interpolate), quality checks, rename, subset. |
-| **Learn the Maths** | Interactive explanations of sine vs cosine, the integral (area under the drift rate), normal random noise and the Volatility Index formula. |
-
-## The charts, with short explanations
-
-The numbers below are for the default settings. In the app, every explanation is recalculated when a filter changes.
-
-**1. Simulated price.** A sine wave (amplitude 5, three waves), a drift of +0.20 per day and random noise added together. The
-dashed line is the integral of the drift: 0.20 × 100 days = +20.
-
-![Simulated price with its trend line](docs/simulator.png)
-
-**2. Stable coin and volatile coin.** Same pattern, frequency, drift and random seed. Only the amplitude (1 and 20) and the noise
-(0.3 and 6) differ, and the Volatility Index goes from 0.50% to 9.74%. Both charts use the same y-axis, so the comparison is fair.
-
-![Stable and volatile coin side by side](docs/compare.png)
-
-**3. Bitcoin close price over time (March 2025, hourly).** The month ends only 1.5% lower than it started, but on the way the
-price fell 17.8% from its peak.
-
-![Bitcoin close price over time](docs/price.png)
-
-**4. High vs Low.** The gap between the two lines is the volatility inside each hour: 0.83% on average, and 7.68% in the wildest hour.
-
-![High and low price with the range below](docs/high_low.png)
-
-**5. Volume.** Hours with more trading usually have bigger price changes (correlation r = 0.69). In the busiest tenth of hours the
-price moved 1.22% on average, against 0.35% in the rest.
-
-![Trading volume and size of the price change](docs/volume.png)
-
-**6. Stable vs volatile periods.** An hour is marked volatile when the standard deviation of the last 24 hourly changes is in the
-top quarter. The first half of the month holds all the volatile stretches; the second half is calm.
-
-![Stable and volatile periods](docs/stable_volatile.png)
-
-## Interface and motion
-
-The whole site is built around one idea: **a machine that manufactures a price**. Black, white and one electric blue,
-square corners, large Host Grotesk headlines and JetBrains Mono labels. Blue always means calm, cycle or up; orange
-always means volatile, shocks or down.
-
-- **Five 3D machines, one per page.** Each is drawn from the numbers on the page and can be handled:
-  - *Simulator*: three feeders (cycle, trend, shocks) press a price into candles. The buttons on the machine, or a
-    drag, change the same values as the sidebar sliders, and the die rolls new random shocks.
-  - *Compare*: the stable and the volatile coin as two towers of blocks.
-  - *Real BTC Data*: every month of Bitcoin since 2012 as a building in a city.
-  - *Data Prep*: a scanner on a belt that shows what each cleaning method does to the missing hours.
-  - *Learn the Maths*: rows of columns that change between cycle, trend, shocks and spread.
-- **A header that reacts.** The grid behind the header and the letters of the logo bend more when the volatility rises.
-- **Animated charts.** Every chart is a Plotly figure built in Python. On first view a price marker rides along the data
-  and uncovers it; when a slider moves, the old shape morphs into the new one. Hover, zoom and pan work as normal.
-- **Scroll story (Simulator).** A pinned panel where scrolling draws the parts of P(t) one by one from the current
-  simulation, then adds them into the final price line.
-- **Sketch pad (Simulator).** Draw 100 days of prices by hand and the page measures the line with the same formulas.
-- **Page changes and text.** A wave of squares covers a page change; headlines slide in line by line and the line in
-  brackets is typed out.
-- **Accessible.** Real buttons that work from the keyboard with visible focus rings, labelled charts and numbers, page
-  changes announced to screen readers, and decoration hidden from them. The **Motion** switch in the sidebar turns the
-  movement off, and the site follows the computer's "reduce motion" setting.
-
-## The maths
-
-$$P(t) = P_0 + A\sin\left(\frac{2\pi f t}{T}\right) + \int_0^t \mu\,d\tau + \sigma\,\varepsilon(t)$$
-
-| Control | Symbol | Maths | Effect |
-|---|---|---|---|
-| Amplitude | A | height of the sine/cosine wave | swing size |
-| Frequency | f | number of waves in the window (period = T/f) | swing speed |
-| Drift | μ | integrated over time with a running total (trapezoid rule): ∫μ dt = μt | long-term slope |
-| Noise | σ | σ·ε, ε ~ N(0, 1), plus a random walk and rare jumps for "random noise" / "combined" | sudden shocks |
-| Time horizon | T | length of the simulation in days | window size |
-
-- **Volatility Index** = standard deviation of the percentage changes between consecutive points.
-- **Average Drift** = slope of the best-fit straight line through the price (least squares).
-
-### What changed from the FA-1 plan
-
-- **Average Drift.** FA-1 planned (last price − first price) / T. That uses only two points, so one random shock on the last day
-  could change it a lot. The best-fit slope uses every point.
-- **Data Prep page.** Added so that the cleaning in Stage 4 can be seen and tried in the app itself.
-
-## Dataset and cleaning
-
-One row is one minute of trading.
-
-| Column | Meaning | Used for |
-|---|---|---|
-| `Timestamp` | The moment the minute starts, in Unix seconds | The date on every time axis |
-| `Open` | The first price traded | Start of each candle |
-| `High` | The highest price reached | Top edge of the High vs Low chart |
-| `Low` | The lowest price reached | Bottom edge of the High vs Low chart |
-| `Close` | The last price traded, the value most often used as *the* Bitcoin price | The main price line, returns and volatility |
-| `Volume` | How much Bitcoin changed hands, in BTC | The volume bars, compared with the price changes |
-
-- **Source:** `btcusd_1-min_data.csv` (provided with the brief): 7,163,677 rows, one per minute, 1 Jan 2012 – 15 Aug 2025,
-  columns `Timestamp, Open, High, Low, Close, Volume`. At 357 MB it is too large for GitHub, so `prepare_data.py` cuts it into:
-  - `data/btc_1min_raw_2025_feb_apr.csv`: the **raw** 1-minute rows for 1 Feb – 30 Apr 2025 (127,000 rows), cleaned live in the app.
-  - `data/btc_daily_full_history.csv`: the whole history resampled to daily OHLCV (4,976 rows).
-- **Cleaning steps:** `read_csv` → `head()` / `shape` / `dtypes` → `pd.to_datetime(..., unit="s")` → `isna()` plus
-  re-indexing to the full minute grid, which reveals **1,160 missing minutes on 15 Mar 2025 (00:00–19:21)**, handled by
-  `dropna()` by default (forward-fill and interpolation are available) → duplicate and High/Low checks → rename `Close → Price`
-  → subset to one month (March 2025) and resample to hourly.
-- `data_preparation.ipynb` runs the same steps on the full file and includes static versions of the four charts with explanations.
-
-## Project structure
+## My files
 
 ```
-app.py                     # the Streamlit app: maths, data cleaning, pages and charts
-ui.py                      # interface pieces used by app.py: hero, sections, machines, number cells, chart style
-web/style.css              # stylesheet
-web/engine.js              # header grid, logo, page changes, scroll reveals, story, sketch pad
-web/machines.js            # the five 3D machines
-web/iso.js                 # small WebGL 2 renderer the machines are drawn with
-web/chart.js               # draws the Plotly figures with motion
-web/stats.js, block.js, link.js   # counting numbers, HTML blocks with buttons, link between Python and the page
-requirements.txt           # libraries used
-data/                      # small data files used by the app
-docs/                      # pictures of the charts used in this file
-data_preparation.ipynb     # Stage 4-5 notebook (cleaning + charts, outputs saved)
-prepare_data.py            # creates the files in data/ from the full raw CSV
+app.py                     # the app: maths, data cleaning, pages and charts
+ui.py                      # the parts of the page that app.py uses (titles, machines, number cells, chart style)
+web/                       # the style sheet and the JavaScript for the 3D machines, charts and motion
+requirements.txt           # the libraries I used
+data/                      # the two small data files
+docs/                      # the chart pictures in this README
+storyboard/                # my FA-1 storyboard as PDF and PowerPoint
+data_preparation.ipynb     # my notebook with the cleaning and the charts on the full file
+prepare_data.py            # makes the files in data/ from the big CSV
 .streamlit/config.toml     # colours and fonts
 ```
 
-## Run locally
+## How to run it
+
+The easiest way is the [live app](https://fa-math-f95zsyhfogjgctxyakmk3a.streamlit.app). To run it on your own computer:
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Deploy on Streamlit Community Cloud
-
-1. Push this folder to a public GitHub repository.
-2. Go to [share.streamlit.io](https://share.streamlit.io), sign in with GitHub and choose **Create app**.
-3. Pick the repository, branch `main`, main file `app.py`, then **Deploy**.
+I deployed it on Streamlit Community Cloud, as the brief asks. It reads the code straight from this repository, so when I push a
+change here, the live app updates by itself.
 
 ---
-*Built with Python, pandas, NumPy, Plotly and Streamlit. Simulations are for learning only, not financial advice.
-The chart animations load plotly.js from its public CDN, so the browser needs an internet connection.*
+*I made this with Python, pandas, NumPy, Plotly and Streamlit. The simulations are only for learning and are not financial advice. The
+chart animations load plotly.js from the internet, so you need to be online.*
